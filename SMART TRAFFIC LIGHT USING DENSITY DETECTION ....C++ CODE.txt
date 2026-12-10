@@ -1,0 +1,104 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27,16,2);
+
+// IR Sensors
+int s1 = 2;
+int s2 = 3;
+int s3 = 4;
+int s4 = 5;
+
+// Traffic Signals
+int redA = 8;
+int greenA = 9;
+
+int redB = 10;
+int greenB = 11;
+
+void setup()
+{
+  pinMode(s1,INPUT);
+  pinMode(s2,INPUT);
+  pinMode(s3,INPUT);
+  pinMode(s4,INPUT);
+
+  pinMode(redA,OUTPUT);
+  pinMode(greenA,OUTPUT);
+
+  pinMode(redB,OUTPUT);
+  pinMode(greenB,OUTPUT);
+
+  lcd.init();
+  lcd.backlight();
+}
+
+void countdown(int t, String road)
+{
+  for(int i=t;i>0;i--)
+  {
+    lcd.clear();
+
+    lcd.setCursor(0,0);
+    lcd.print(road);
+
+    lcd.setCursor(0,1);
+    lcd.print("Time: ");
+    lcd.print(i);
+
+    delay(1000);
+  }
+}
+
+void loop()
+{
+
+  // Read sensors
+  int r1 = digitalRead(s1);
+  int r2 = digitalRead(s2);
+  int r3 = digitalRead(s3);
+  int r4 = digitalRead(s4);
+
+  // Density count
+  int densityA = 0;
+  int densityB = 0;
+
+  if(r1 == LOW) densityA++;
+  if(r3 == LOW) densityA++;
+
+  if(r2 == LOW) densityB++;
+  if(r4 == LOW) densityB++;
+
+  int timeA;
+  int timeB;
+
+  // Timing logic
+  if(densityA == 0) timeA = 5;
+  else if(densityA == 1) timeA = 10;
+  else timeA = 20;
+
+  if(densityB == 0) timeB = 5;
+  else if(densityB == 1) timeB = 10;
+  else timeB = 20;
+
+
+  // ROAD 1 & 3 GREEN
+  digitalWrite(greenA,HIGH);
+  digitalWrite(redA,LOW);
+
+  digitalWrite(greenB,LOW);
+  digitalWrite(redB,HIGH);
+
+  countdown(timeA,"Road 1 & 3");
+
+
+  // ROAD 2 & 4 GREEN
+  digitalWrite(greenB,HIGH);
+  digitalWrite(redB,LOW);
+
+  digitalWrite(greenA,LOW);
+  digitalWrite(redA,HIGH);
+
+  countdown(timeB,"Road 2 & 4");
+
+}
